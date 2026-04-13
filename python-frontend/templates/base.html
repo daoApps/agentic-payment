@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Pay</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script>
+        function url_for(name, params) {
+            const urlMap = {
+                'dashboard': '/',
+                'history': '/history',
+                'policies': '/policies',
+                'sessions': '/sessions',
+                'settings': '/settings',
+                'logout': '/logout',
+                'revoke_session': '/revoke_session/{session_id}'
+            };
+            
+            let path = urlMap[name] || '/';
+            if (params) {
+                for (const [key, value] of Object.entries(params)) {
+                    path = path.replace(`{${key}}`, value);
+                }
+            }
+            return path;
+        }
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .sidebar {
+            background-color: #fff;
+            border-right: 1px solid #e9ecef;
+            min-height: 100vh;
+        }
+        .nav-link {
+            color: #6c757d;
+        }
+        .nav-link:hover {
+            color: #0ea5e9;
+            background-color: #f1f5f9;
+        }
+        .nav-link.active {
+            color: #0ea5e9;
+            background-color: #e0f2fe;
+            font-weight: 500;
+        }
+        .card {
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background-color: #0ea5e9;
+            border-color: #0ea5e9;
+        }
+        .btn-primary:hover {
+            background-color: #0284c7;
+            border-color: #0284c7;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        .status-approved {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        .status-rejected {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+        .status-completed {
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+        .status-failed {
+            background-color: #f3f4f6;
+            color: #4b5563;
+        }
+        .risk-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .risk-low {
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+        .risk-medium {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        .risk-high {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <div class="sidebar col-md-3 col-lg-2 p-4">
+            <div class="mb-8">
+                <h1 class="text-2xl font-bold text-gray-900">{{ t.app_title }}</h1>
+                <p class="text-sm text-gray-500">{{ t.app_subtitle }}</p>
+            </div>
+            <!-- Language Selector -->
+            <div class="mb-6">
+                <div class="d-flex gap-2">
+                    <a href="/set-lang/en" class="btn btn-sm {% if current_lang == 'en' %}btn-primary{% else %}btn-outline-secondary{% endif %}">EN</a>
+                    <a href="/set-lang/zh" class="btn btn-sm {% if current_lang == 'zh' %}btn-primary{% else %}btn-outline-secondary{% endif %}">中文</a>
+                </div>
+            </div>
+            <nav class="nav flex-column">
+                <a class="nav-link {% if request.url.path == '/' %}active{% endif %}" href="/">
+                    <i class="bi bi-house mr-2"></i> {{ t.dashboard }}
+                </a>
+                <a class="nav-link {% if request.url.path == '/history' %}active{% endif %}" href="/history">
+                    <i class="bi bi-clock-history mr-2"></i> {{ t.payment_history }}
+                </a>
+                <a class="nav-link {% if request.url.path == '/policies' %}active{% endif %}" href="/policies">
+                    <i class="bi bi-shield mr-2"></i> {{ t.policies }}
+                </a>
+                <a class="nav-link {% if request.url.path == '/sessions' %}active{% endif %}" href="/sessions">
+                    <i class="bi bi-key mr-2"></i> {{ t.session_keys }}
+                </a>
+                <a class="nav-link {% if request.url.path == '/settings' %}active{% endif %}" href="/settings">
+                    <i class="bi bi-gear mr-2"></i> {{ t.settings }}
+                </a>
+                <a class="nav-link" href="/logout">
+                    <i class="bi bi-box-arrow-right mr-2"></i> {{ t.logout }}
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 p-6">
+            <!-- Flash messages will be handled here -->
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

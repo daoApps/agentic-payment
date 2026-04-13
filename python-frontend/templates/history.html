@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">{{ t.payment_history_title }}</h2>
+        <p class="text-gray-600">{{ t.payment_history_subtitle }}</p>
+    </div>
+
+    <!-- Receipts List -->
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            {{ t.receipt_id }}
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            {{ t.task_id }}
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            {{ t.agent_id }}
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            {{ t.amount }}
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            {{ t.status }}
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            {{ t.risk_level }}
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            {{ t.timestamp }}
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% if receipts %}
+                        {% for receipt in receipts %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="font-mono text-sm text-gray-900">
+                                    {{ receipt.receipt_id[:12] }}...
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="text-sm text-gray-900">{{ receipt.task_id }}</span>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="text-sm text-gray-900">{{ receipt.agent_id }}</span>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="text-sm font-medium text-gray-900">
+                                    {{ receipt.amount }} {{ t.eth }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="status-badge status-{{ receipt.status }}">
+                                    <i class="bi {% if receipt.status == 'pending' %}bi-clock{% elif receipt.status == 'approved' %}bi-check-circle{% elif receipt.status == 'rejected' %}bi-x-circle{% elif receipt.status == 'completed' %}bi-check-circle{% else %}bi-x-circle{% endif %}"></i>
+                                    {{ t['status_' + receipt.status] }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="risk-badge risk-{{ receipt.risk_level }}">
+                                    {{ t['risk_' + receipt.risk_level] }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="text-sm text-gray-500">
+                                    {{ receipt.timestamp.strftime('%Y-%m-%d') }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="px-4 py-12 text-center text-gray-500">
+                                {{ t.no_payments }}
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="mb-6 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">{{ t.policies_title }}</h2>
+            <p class="text-gray-600">{{ t.policies_subtitle }}</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#policyModal">
+            <i class="bi bi-plus mr-2"></i> {{ t.create_policy }}
+        </button>
+    </div>
+
+    <!-- Policies List -->
+    <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 gap-4">
+        {% if policies %}
+            {% for policy in policies %}
+            <div class="card p-4">
+                <div class="d-flex justify-content-between mb-4">
+                    <div class="p-2 bg-primary-100 rounded-lg">
+                        <i class="bi bi-shield-check text-primary-600"></i>
+                    </div>
+                </div>
+                
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ policy.agent_id }}</h3>
+                
+                <div class="space-y-2">
+                    <div class="d-flex justify-content-between text-sm">
+                        <span class="text-gray-600">{{ t.max_amount }}</span>
+                        <span class="font-medium">{{ policy.max_amount }} {{ t.eth }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-sm">
+                        <span class="text-gray-600">{{ t.daily_limit }}</span>
+                        <span class="font-medium">{{ policy.daily_limit }} {{ t.eth }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-sm">
+                        <span class="text-gray-600">{{ t.require_human_approval }}</span>
+                        <span class="font-medium">{{ policy.require_human_approval }} {{ t.eth }}</span>
+                    </div>
+                    <div class="text-sm text-gray-500">
+                        {{ t.expires }}: {{ policy.expires_at.strftime('%Y-%m-%d') }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-12">
+                <p class="text-gray-500">{{ t.no_policies }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Policy Modal -->
+    <div class="modal fade" id="policyModal" tabindex="-1" aria-labelledby="policyModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="policyModalLabel">{{ t.create_policy }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <div class="mb-3">
+                            <label for="agent_id" class="form-label">{{ t.agent_id }}</label>
+                            <input type="text" class="form-control" id="agent_id" name="agent_id" required>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label for="max_amount" class="form-label">{{ t.max_amount }} ({{ t.eth }})</label>
+                                <input type="number" step="0.01" class="form-control" id="max_amount" name="max_amount" required>
+                            </div>
+                            <div class="col">
+                                <label for="daily_limit" class="form-label">{{ t.daily_limit }} ({{ t.eth }})</label>
+                                <input type="number" step="0.01" class="form-control" id="daily_limit" name="daily_limit" required>
+                            </div>
+                            <div class="col">
+                                <label for="weekly_limit" class="form-label">{{ t.weekly_limit }} ({{ t.eth }})</label>
+                                <input type="number" step="0.01" class="form-control" id="weekly_limit" name="weekly_limit" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="require_human_approval" class="form-label">{{ t.require_human_approval }} ({{ t.eth }})</label>
+                            <input type="number" step="0.01" class="form-control" id="require_human_approval" name="require_human_approval" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="allowed_categories" class="form-label">{{ t.allowed_categories }}</label>
+                            <input type="text" class="form-control" id="allowed_categories" name="allowed_categories" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="blocked_categories" class="form-label">{{ t.blocked_categories }}</label>
+                            <input type="text" class="form-control" id="blocked_categories" name="blocked_categories" required>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ t.cancel }}</button>
+                            <button type="submit" class="btn btn-primary">{{ t.save }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

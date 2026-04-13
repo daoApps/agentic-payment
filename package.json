@@ -1,0 +1,25 @@
+{
+  "name": "agentic-payment",
+  "version": "1.0.0",
+  "description": "Agentic Payment System for Monad Chain",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/index.ts",
+    "example": "node example.js",
+    "deploy": "node scripts/deploy.js"
+  },
+  "keywords": ["monad", "blockchain", "agent", "payment", "wallet"],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@monad-crypto/mpp": "^0.0.2",
+    "ethers": "^6.16.0",
+    "viem": "^2.47.12"
+  },
+  "devDependencies": {
+    "typescript": "^5.2.2",
+    "@types/node": "^20.10.0"
+  }
+}

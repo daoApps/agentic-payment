@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+sqlalchemy
+web3
+python-multipart
+jinja2
+python-dotenv
+passlib[bcrypt]

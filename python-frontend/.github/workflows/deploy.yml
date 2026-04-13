@@ -1,0 +1,64 @@
+name: Deploy Agentic Pay
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.14'
+        
+    - name: Install dependencies
+      working-directory: ./python-frontend
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        
+    - name: Lint check
+      working-directory: ./python-frontend
+      run: |
+        pip install flake8
+        flake8 --max-line-length=120 .
+        
+    - name: Check dependencies
+      working-directory: ./python-frontend
+      run: |
+        python -c "import fastapi, uvicorn, sqlalchemy, web3; print('All dependencies installed successfully')"
+
+  build-and-push:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+      
+    - name: Login to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+        
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v5
+      with:
+        context: ./python-frontend
+        push: true
+        tags: |
+          ${{ secrets.DOCKER_USERNAME }}/agentic-pay:latest
+          ${{ secrets.DOCKER_USERNAME }}/agentic-pay:${{ github.sha }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max

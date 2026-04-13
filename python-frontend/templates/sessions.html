@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="mb-6 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">{{ t.session_keys_title }}</h2>
+            <p class="text-gray-600">{{ t.session_keys_subtitle }}</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#sessionModal">
+            <i class="bi bi-plus mr-2"></i> {{ t.create_session }}
+        </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="row row-cols-1 md:row-cols-3 gap-4 mb-6">
+        <div class="card p-4">
+            <div class="text-2xl font-bold text-gray-900">{{ sessions|length }}</div>
+            <div class="text-sm text-gray-600">{{ t.total_sessions }}</div>
+        </div>
+        <div class="card p-4">
+            <div class="text-2xl font-bold text-green-600">
+                {{ (sessions|selectattr('expires_at', '>', now)|list)|length }}
+            </div>
+            <div class="text-sm text-gray-600">{{ t.active_sessions_label }}</div>
+        </div>
+        <div class="card p-4">
+            <div class="text-2xl font-bold text-gray-500">
+                {{ (sessions|selectattr('expires_at', '<', now)|list)|length }}
+            </div>
+            <div class="text-sm text-gray-600">{{ t.expired_sessions }}</div>
+        </div>
+    </div>
+
+    <!-- Sessions List -->
+    <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 gap-4">
+        {% if sessions %}
+            {% for session in sessions %}
+            <div class="card p-4 {% if session.expires_at < now %}opacity-60{% endif %}">
+                <div class="d-flex justify-content-between mb-4">
+                    <div class="p-2 bg-purple-100 rounded-lg">
+                        <i class="bi bi-key text-purple-600"></i>
+                    </div>
+                    {% if session.expires_at > now %}
+                    <a href="/revoke_session/{{ session.session_id }}" class="p-1 text-gray-400 hover:text-red-600">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                    {% else %}
+                    <div class="p-1 text-gray-300">
+                        <i class="bi bi-trash"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <h3 class="text-lg font-semibold text-gray-900 mb-1">{{ session.agent_id }}</h3>
+                <p class="text-sm text-gray-500 mb-4">
+                    {{ session.address[:10] }}...{{ session.address[-8:] }}
+                </p>
+                
+                <div class="space-y-2">
+                    <div class="d-flex justify-content-between text-sm">
+                        <span class="text-gray-600">{{ t.max_amount }}</span>
+                        <span class="font-medium">{{ session.max_amount }} {{ t.eth }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-sm">
+                        <span class="text-gray-600">{{ t.daily_limit }}</span>
+                        <span class="font-medium">{{ session.daily_limit }} {{ t.eth }}</span>
+                    </div>
+                    <div class="text-sm">
+                        <span class="text-gray-600">{{ t.allowed_recipients }}:</span>
+                        <div class="flex flex-wrap gap-1 mt-1">
+                            {% if session.allowed_recipients|fromjson|length == 0 %}
+                                <span class="px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded-full">
+                                    {{ t.all }}
+                                </span>
+                            {% else %}
+                                {% for recipient in session.allowed_recipients|fromjson|slice(3) %}
+                                    <span class="px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded-full">
+                                        {{ recipient[:8] }}...
+                                    </span>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between pt-2 border-t border-gray-100">
+                        <div class="d-flex items-center gap-2 text-sm">
+                            <i class="bi bi-clock text-gray-400"></i>
+                            <span class="text-gray-600">
+                                {% if session.expires_at < now %}{{ t.expired }}{% else %}{{ t.expires }}{% endif %}: {{ session.expires_at.strftime('%Y-%m-%d') }}
+                            </span>
+                        </div>
+                        {% if session.expires_at > now %}
+                            <div class="d-flex items-center gap-1 text-green-600 text-sm">
+                                <i class="bi bi-check-circle"></i>
+                                {{ t.active }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-12">
+                <p class="text-gray-500">{{ t.no_sessions }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Session Modal -->
+    <div class="modal fade" id="sessionModal" tabindex="-1" aria-labelledby="sessionModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sessionModalLabel">{{ t.create_session }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <div class="mb-3">
+                            <label for="agent_id" class="form-label">{{ t.agent_id }}</label>
+                            <input type="text" class="form-control" id="agent_id" name="agent_id" required>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label for="max_amount" class="form-label">{{ t.max_amount }} ({{ t.eth }})</label>
+                                <input type="number" step="0.01" class="form-control" id="max_amount" name="max_amount" required>
+                            </div>
+                            <div class="col">
+                                <label for="daily_limit" class="form-label">{{ t.daily_limit }} ({{ t.eth }})</label>
+                                <input type="number" step="0.01" class="form-control" id="daily_limit" name="daily_limit" required>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ t.cancel }}</button>
+                            <button type="submit" class="btn btn-primary">{{ t.create_session }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% set now = datetime.datetime.utcnow() %}
+{% endblock %}
